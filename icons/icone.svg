@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Ícone do app Plano 2027: montanha com bandeira no topo (meta alcançada) nas cores AdalizTech -->
+  <defs>
+    <!-- Definições reutilizáveis (degradês e padrões) -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <!-- Degradê do fundo, do canto superior esquerdo ao inferior direito -->
+      <stop offset="0" stop-color="#0a1428"/>
+      <!-- Azul-marinho profundo -->
+      <stop offset="1" stop-color="#11306a"/>
+      <!-- Azul-marinho mais claro -->
+    </linearGradient>
+    <!-- Fim do degradê do fundo -->
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
+      <!-- Degradê da montanha, de cima para baixo -->
+      <stop offset="0" stop-color="#60a5fa"/>
+      <!-- Azul elétrico claro no topo -->
+      <stop offset="1" stop-color="#2563eb"/>
+      <!-- Azul elétrico forte na base -->
+    </linearGradient>
+    <!-- Fim do degradê da montanha -->
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <!-- Grade de pontos (estilo radar da marca) -->
+      <circle cx="2" cy="2" r="1.6" fill="#3b82f6" opacity=".18"/>
+      <!-- Um ponto da grade -->
+    </pattern>
+    <!-- Fim da grade -->
+  </defs>
+  <!-- Fim das definições -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- Fundo com degradê azul-marinho -->
+  <rect width="512" height="512" fill="url(#dots)"/>
+  <!-- Grade de pontos por cima do fundo -->
+  <g fill="none" stroke="#3b82f6" stroke-opacity=".22" stroke-width="3">
+    <!-- Arcos de radar atrás da montanha -->
+    <circle cx="256" cy="300" r="120"/>
+    <!-- Arco interno -->
+    <circle cx="256" cy="300" r="175"/>
+    <!-- Arco do meio -->
+    <circle cx="256" cy="300" r="230"/>
+    <!-- Arco externo -->
+  </g>
+  <!-- Fim dos arcos -->
+  <path d="M70 360 L190 205 L240 262 L300 150 L442 360 Z" fill="url(#peak)"/>
+  <!-- Montanha: um pico menor à esquerda e o pico principal à direita -->
+  <path d="M300 150 L338 220 L318 210 L300 232 L282 210 L262 222 Z" fill="#ffffff" opacity=".9"/>
+  <!-- Neve no topo do pico principal -->
+  <path d="M190 205 L212 232 L198 228 L186 240 L178 226 Z" fill="#ffffff" opacity=".55"/>
+  <!-- Neve no pico menor -->
+  <line x1="300" y1="150" x2="300" y2="78" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <!-- Mastro da bandeira no topo -->
+  <path d="M303 80 L360 96 L303 114 Z" fill="#ffffff"/>
+  <!-- Bandeira branca: a meta alcançada -->
+  <circle cx="300" cy="150" r="9" fill="#ffffff" stroke="#3b82f6" stroke-width="4"/>
+  <!-- Nó no cume, como nos gráficos da Adaliz -->
+  <circle cx="190" cy="205" r="7" fill="#ffffff" stroke="#3b82f6" stroke-width="4"/>
+  <!-- Nó no pico menor -->
+  <rect x="70" y="358" width="372" height="5" fill="#3b82f6"/>
+  <!-- Linha do horizonte em azul elétrico -->
+  <text x="256" y="446" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-weight="700" font-size="84" letter-spacing="6" fill="#ffffff">2027</text>
+  <!-- Ano embaixo, em branco -->
+</svg>
