@@ -1,5 +1,5 @@
 // Service worker: guarda os arquivos do app para ele abrir rápido e funcionar sem internet
-const CACHE = "plano2027-v2"; // Nome da "gaveta" de arquivos guardados (mude o número a cada nova versão)
+const CACHE = "plano2027-v3"; // Nome da "gaveta" de arquivos guardados (mude o número a cada nova versão)
 const FILES = ["./", "index.html", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"]; // Arquivos do próprio app
 
 self.addEventListener("install", event => { // Quando o app é instalado ou atualizado

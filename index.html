@@ -201,6 +201,26 @@ main{max-width:1400px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-le
 .counter button{width:32px;height:32px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700}
 /* Botões quadrados do contador */
 </style>
+<style>
+.alerts{border:1px solid var(--line);border-left:4px solid var(--blue);background:var(--panel);padding:10px 12px;margin-bottom:14px;position:relative}
+/* Caixa de avisos no topo de cada tela */
+.alerts h3{font-size:14px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;color:var(--accent)}
+/* Título "Avisos de hoje" */
+.al{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px;border-top:1px solid var(--line)}
+/* Cada aviso em uma linha */
+.al:first-of-type{border-top:0}
+/* Primeiro aviso sem linha em cima */
+.al .ic{flex:none;width:22px;text-align:center}
+/* Ícone do aviso */
+.al .tx{flex:1;min-width:0}
+/* Texto do aviso ocupa o espaço */
+.al .go{flex:none;border:1px solid var(--line);background:var(--bg);padding:3px 9px;font-size:12px;cursor:pointer;font-family:"JetBrains Mono",monospace}
+/* Botão de ação do aviso (ex.: "Abrir") */
+.al.late .tx{color:var(--alta);font-weight:600}
+/* Aviso de prazo atrasado em vermelho */
+.alerts .close{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}
+/* Botão × para esconder os avisos até amanhã */
+</style>
 <main id="view"></main>
 <!-- Aqui o JavaScript desenha a aba escolhida -->
 
@@ -525,6 +545,37 @@ document.getElementById("dRestore").onclick = () => { // Botão de restaurar do 
   if (!restoreArmed && state.cards.size) { restoreArmed = true; b.textContent = "Toque de novo"; toast("Restaurar substitui os dados atuais"); setTimeout(() => { restoreArmed = false; b.textContent = "Restaurar"; }, 3500); return; } // Primeiro toque avisa
   restoreArmed = false; b.textContent = "Restaurar"; pickFile(); // Segundo toque abre o seletor
 }; // Fim do restaurar
+function renderAlerts(view) { // Monta a caixa de avisos do dia
+  const today = todayISO(); // Data de hoje
+  let hidden = ""; try { hidden = localStorage.getItem(LS_KEY + "-alerts-hidden") || ""; } catch (e) {} // Dia em que os avisos foram escondidos
+  if (hidden === today) return; // Escondidos hoje: não mostra
+  const items = []; // Lista de avisos
+  if (today >= "2027-01-01" && HABITS.length) { // Hábitos só contam a partir do início do plano
+    const done = HABITS.filter(h => (state.days[today] || {})[h.id]).length; // Hábitos marcados hoje
+    if (done < HABITS.length && currentTab() !== "hoje") items.push({ ic: "✅", tx: "Hábitos de hoje: " + done + " de " + HABITS.length + " marcados.", go: "Marcar", act: () => { location.hash = "hoje"; } }); // Lembra de marcar os hábitos
+  } // Fim dos hábitos
+  activeCards().filter(c => c.due && c.status !== "concluido").forEach(c => { // Metas com prazo e ainda não concluídas
+    const n = daysUntil(c.due); // Dias até o prazo
+    if (n < 0) items.push({ ic: "⚠️", late: true, tx: c.title + " — prazo passou há " + (-n) + (n === -1 ? " dia" : " dias") + ".", go: "Ver", act: () => openModal(c.id), n }); // Atrasada
+    else if (n === 0) items.push({ ic: "🎯", tx: "Hoje é o prazo: " + c.title + ".", go: "Ver", act: () => openModal(c.id), n }); // Vence hoje
+    else if (n <= 7) items.push({ ic: "⏳", tx: "Faltam " + n + (n === 1 ? " dia" : " dias") + ": " + c.title + ".", go: "Ver", act: () => openModal(c.id), n }); // Vence em até 7 dias
+  }); // Fim dos prazos
+  items.sort((a, b) => (a.n ?? -999) - (b.n ?? -999)); // Hábitos primeiro, depois prazos do mais urgente ao menos urgente
+  if (parseISO(today).getDay() === 0) { // Domingo
+    let last = ""; try { last = localStorage.getItem(LS_KEY + "-lastbackup") || ""; } catch (e) {} // Último backup
+    if (last !== today) items.push({ ic: "💾", tx: "Domingo é dia de backup.", go: "Baixar", act: async () => { await downloadBackup(); try { localStorage.setItem(LS_KEY + "-lastbackup", today); } catch (e) {} render(); } }); // Lembra do backup
+  } // Fim do domingo
+  if (!items.length) return; // Nada para avisar
+  const box = el("div", "alerts"); view.appendChild(box); // Caixa de avisos
+  box.appendChild(el("h3", null, "Avisos de hoje")); // Título
+  const x = el("button", "close", "×"); x.type = "button"; x.setAttribute("aria-label", "Esconder avisos até amanhã"); x.onclick = () => { try { localStorage.setItem(LS_KEY + "-alerts-hidden", today); } catch (e) {} render(); }; box.appendChild(x); // Botão de esconder
+  items.slice(0, 6).forEach(it => { // No máximo 6 avisos
+    const row = el("div", "al" + (it.late ? " late" : "")); // Linha do aviso
+    row.append(el("span", "ic", it.ic), el("span", "tx", it.tx)); // Ícone e texto
+    const b = el("button", "go", it.go); b.type = "button"; b.onclick = it.act; row.appendChild(b); // Botão de ação
+    box.appendChild(row); // Coloca na caixa
+  }); // Fim dos avisos
+} // Fim de renderAlerts
 function renderWelcome(view) { // Tela inicial quando ainda não há plano no aparelho
   const p = el("div", "panel"); p.style.maxWidth = "560px"; p.style.margin = "20px auto"; view.appendChild(p); // Painel central
   p.appendChild(el("h2", null, "Bem-vinda ao Plano 2027")); // Título
@@ -571,6 +622,7 @@ function render() { // Redesenha a tela inteira
   const tab = TABS.find(t => t.id === currentTab()); // Aba atual
   const view = document.getElementById("view"); view.textContent = ""; // Limpa o conteúdo
   if (!state.content) { renderWelcome(view); return; } // Sem plano ainda: mostra a tela de importar
+  renderAlerts(view); // Avisos do dia no topo da tela
   if (tab.kind === "overview") renderOverview(view); // Visão geral
   else if (tab.kind === "today") renderToday(view); // Hoje
   else if (tab.kind === "board") renderBoard(view, tab); // Quadro kanban
