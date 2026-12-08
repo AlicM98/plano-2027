@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<!-- Documento HTML5: o navegador entende que é uma página moderna -->
+<html lang="pt-BR">
+<!-- Idioma da página: português do Brasil -->
+<head>
+<!-- Cabeçalho: configurações que não aparecem na tela -->
+<meta charset="utf-8">
+<!-- Codificação de caracteres (acentos funcionam) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Faz a página se adaptar ao celular e ocupar a tela toda (inclusive atrás do entalhe) -->
+<meta name="theme-color" content="#0a1428">
+<!-- Cor da barra do sistema no celular (azul-marinho) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!-- No iPhone, abre em tela cheia quando instalado -->
+<meta name="mobile-web-app-capable" content="yes">
+<!-- No Android, idem -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- No iPhone, a barra de status fica sobre o fundo do app -->
+<meta name="apple-mobile-web-app-title" content="Plano 2027">
+<!-- Nome curto embaixo do ícone no iPhone -->
+<link rel="manifest" href="manifest.json">
+<!-- Arquivo que descreve o app (nome, ícone, cores) para poder instalar -->
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<!-- Ícone da aba do navegador -->
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<!-- Ícone da tela inicial do iPhone -->
+<title>Plano Estratégico 2027</title>
+<!-- Título que aparece na aba do navegador -->
+<meta name="description" content="Quadro pessoal de metas no estilo kanban. Os dados ficam só neste aparelho.">
+<!-- Descrição genérica (sem conteúdo pessoal) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- Pré-conecta ao servidor de fontes do Google (carrega mais rápido) -->
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- Fontes da AdalizTech: Space Grotesk (títulos), Inter (texto) e JetBrains Mono (etiquetas) -->
+<style>
+/* Plano de design: identidade AdalizTech — azul-marinho, azul elétrico, cantos retos e grade de pontos estilo radar */
+:root{--bg:#f3f6fb;--panel:#ffffff;--ink:#0b1a33;--muted:#5b6b85;--line:#dbe3ef;--accent:#2563eb;--navy:#0a1428;--blue:#3b82f6;--alta:#ef4462;--media:#f5a524;--continua:#22c3e6;--s-definir:#8a97ad;--s-pendente:#3b82f6;--s-aguardando:#8b5cf6;--s-concluido:#22c55e;--dots:rgba(11,26,51,.07);--shadow:0 1px 2px rgba(10,20,40,.06)}
+/* Cores do tema claro: azul-marinho no texto, azul elétrico no destaque, prioridades e status */
+@media (prefers-color-scheme:dark){:root{--bg:#070f1f;--panel:#0d1b33;--ink:#e6eeff;--muted:#8fa3c4;--line:#1c2f50;--accent:#4f8dff;--dots:rgba(79,141,255,.10);--shadow:none}}
+/* Modo escuro: fundo azul-marinho profundo da marca */
+*{box-sizing:border-box}
+/* Largura dos elementos inclui borda e espaçamento interno */
+body{margin:0;background:var(--bg) radial-gradient(var(--dots) 1px,transparent 1px) 0 0/18px 18px;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+/* Corpo da página: fundo com grade de pontos sutil (estilo radar) e fonte base */
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;margin:0;letter-spacing:-.01em}
+/* Títulos com a fonte Space Grotesk da marca */
+button,select,input,textarea{font:inherit;color:inherit}
+/* Campos de formulário herdam a fonte da página */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Desliga animações para quem prefere menos movimento */
+</style>
+</head>
+<!-- Fim do cabeçalho -->
+<body>
+<!-- Início do conteúdo visível -->
+
+<!-- ===================== TOPO ===================== -->
+<style>
+.top{padding:22px 20px 10px;max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+/* Área do topo: título à esquerda, status de sincronização à direita */
+.top h1{font-size:30px}
+/* Tamanho do título principal */
+.top .sub{color:var(--muted);font-size:14px}
+/* Subtítulo em cor mais suave */
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+/* Indicador de onde os dados estão salvos */
+.dot{width:8px;height:8px;border-radius:50%;background:var(--media)}
+/* Bolinha colorida do indicador */
+.tabs{position:sticky;top:0;z-index:5;background:var(--navy);border-bottom:2px solid var(--blue);padding-top:env(safe-area-inset-top)}
+/* Barra de abas azul-marinho, grudada no topo, com linha azul elétrico */
+.tabs nav{max-width:1400px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:8px 16px}
+/* Abas em linha, com rolagem lateral no celular */
+.tab{border:0;border-bottom:3px solid transparent;background:none;padding:8px 14px;cursor:pointer;white-space:nowrap;color:#9fb3d6;font-weight:500}
+/* Estilo de cada aba */
+.tab:hover{color:#fff}
+/* Aba ao passar o mouse fica branca */
+.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--blue)}
+/* Aba selecionada: texto branco e borda azul elétrico (indicador de borda, não preenchimento) */
+</style>
+<header class="top">
+<!-- Cabeçalho visível -->
+  <div>
+  <!-- Bloco do título -->
+    <h1>Plano Estratégico 2027</h1>
+    <!-- Título -->
+    <div class="sub"><span id="motto"></span> · de 01/01/2027 a 31/12/2027</div>
+    <!-- Lema do ano -->
+  </div>
+  <!-- Fim do bloco do título -->
+  <div class="sync"><span class="dot" id="syncDot"></span><span id="syncText">Conectando…</span></div>
+  <!-- Mostra se está salvando na nuvem ou só no navegador -->
+</header>
+<!-- Fim do cabeçalho -->
+<style>
+.mbar{display:none;align-items:center;gap:12px;padding:10px 14px;color:#fff}
+/* Barra do celular: escondida no computador */
+.mbar button{border:1px solid #2a4a80;background:none;color:#fff;width:42px;height:42px;font-size:20px;cursor:pointer;flex:none}
+/* Botão do menu (☰) quadrado */
+.mbar .cur{flex:1;min-width:0}
+/* Bloco com o nome do app e da aba atual */
+.mbar small{display:block;font:600 10px "JetBrains Mono",monospace;color:#7fa6e8;letter-spacing:.08em;text-transform:uppercase}
+/* Linha pequena "PLANO 2027" */
+.mbar b{display:block;font:700 18px "Space Grotesk",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Nome da aba atual */
+.drawer{position:fixed;inset:0;z-index:15;background:rgba(3,8,18,.6);display:none}
+/* Fundo escurecido atrás do menu */
+.drawer.open{display:block}
+/* Menu aberto */
+.dpanel{position:absolute;top:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);left:0;bottom:0;width:min(300px,84vw);background:var(--navy);border-right:2px solid var(--blue);display:flex;flex-direction:column;animation:slide .2s ease-out}
+/* Painel lateral azul-marinho que desliza da esquerda */
+@keyframes slide{from{transform:translateX(-100%)}to{transform:none}}
+/* Animação de entrada do menu */
+.dhead{padding:18px 18px 12px;color:#fff;border-bottom:1px solid #1c2f50}
+/* Topo do menu com o título */
+.dhead h2{font-size:20px}
+/* Título do menu */
+.dhead div{font-size:12px;color:#8fa3c4;margin-top:2px}
+/* Lema embaixo do título */
+#dnav{flex:1;overflow-y:auto;padding:8px 0}
+/* Lista de abas com rolagem */
+.ditem{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;color:#c6d4ee;padding:13px 18px;font-size:16px;cursor:pointer}
+/* Cada aba dentro do menu */
+.ditem[aria-current=page]{border-left-color:var(--blue);color:#fff;background:rgba(59,130,246,.14);font-weight:600}
+/* Aba atual destacada com borda azul elétrico */
+.dfoot{padding:12px 18px;border-top:1px solid #1c2f50;font-size:12px;color:#8fa3c4}
+/* Rodapé do menu com o status de salvamento */
+@media (max-width:700px){.top{display:none}.tabs nav{display:none}.mbar{display:flex}}
+/* No celular: some o cabeçalho grande e as abas em linha, aparece a barra com o botão de menu */
+</style>
+<div class="tabs">
+<!-- Barra fixa no topo -->
+  <div class="mbar"><button type="button" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer">☰</button><div class="cur"><small>Plano 2027</small><b id="curTab"></b></div><span class="dot" id="mDot"></span></div>
+  <!-- Barra do celular: botão ☰, nome da aba atual e bolinha de salvamento -->
+  <nav id="tabs" role="tablist"></nav>
+  <!-- Abas em linha (computador), preenchidas pelo JavaScript -->
+</div>
+<!-- Fim da barra fixa -->
+<div class="drawer" id="drawer">
+<!-- Fundo do menu lateral -->
+  <div class="dpanel" role="dialog" aria-modal="true" aria-label="Menu de abas">
+  <!-- Painel do menu -->
+    <div class="dhead"><h2>Plano Estratégico 2027</h2><div id="dmotto"></div></div>
+    <!-- Título do menu -->
+    <nav id="dnav"></nav>
+    <!-- Lista de abas (preenchida pelo JavaScript) -->
+    <div class="dfoot"><div id="dfoot">Salvo neste aparelho</div><div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="btn" id="dBackup" style="flex:1;font-size:13px;padding:7px">Baixar backup</button><button type="button" class="btn" id="dRestore" style="flex:1;font-size:13px;padding:7px">Restaurar</button></div></div>
+    <!-- Status de salvamento e botões de backup -->
+  </div>
+  <!-- Fim do painel -->
+</div>
+<!-- Fim do menu lateral -->
+
+<!-- ===================== CONTEÚDO ===================== -->
+<style>
+main{max-width:1400px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) calc(60px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right))}
+/* Área principal centralizada */
+.grid{display:grid;gap:14px}
+/* Grade genérica */
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+/* Grade de colunas automáticas */
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px;box-shadow:var(--shadow);position:relative}
+/* Caixa/painel padrão com cantos retos */
+.panel h2{font-size:20px;margin-bottom:10px}
+/* Título de painel */
+.verse{background:linear-gradient(135deg,#0a1428,#123a7a 70%,#3b82f6);color:#eef4ff;border:0}
+/* Painel do versículo: degradê do azul-marinho ao azul elétrico */
+.verse blockquote{margin:6px 0 10px;font-family:"Space Grotesk",sans-serif;font-size:19px;line-height:1.45}
+/* Texto do versículo */
+.panel::before,.panel::after{content:"";position:absolute;width:10px;height:10px;border:2px solid var(--blue);pointer-events:none}
+/* Cantos em mira (estilo radar da Adaliz) nos painéis */
+.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+/* Canto superior esquerdo */
+.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+/* Canto inferior direito */
+.verse small{opacity:.85}
+/* Referência do versículo */
+.formula{font-family:"JetBrains Mono",monospace;font-size:22px;text-align:center;padding:8px 0}
+/* Fórmula "meta = desejo + prazo" */
+.formula b{color:var(--accent)}
+/* Destaque na fórmula */
+.reminder{border-left:5px solid var(--alta)}
+/* Lembrete diário com faixa vermelha */
+.bar{height:6px;background:var(--line);overflow:hidden}
+/* Fundo da barra de progresso */
+.bar i{display:block;height:100%;background:var(--blue)}
+/* Parte preenchida da barra em azul elétrico */
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;margin:8px 0 4px}
+/* Linha com rótulo à esquerda e número à direita */
+.big{font-family:"JetBrains Mono",monospace;font-size:38px;line-height:1;color:var(--accent)}
+/* Número grande em fonte monoespaçada (leitura de instrumento) */
+.muted{color:var(--muted)}
+/* Texto secundário */
+.list{list-style:none;margin:0;padding:0}
+/* Lista sem marcadores */
+.list li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;cursor:pointer}
+/* Item da lista com linha divisória */
+.list li:last-child{border-bottom:0}
+/* Último item sem linha */
+.counter{display:flex;align-items:center;gap:10px}
+/* Contador com botões − e + */
+.counter button{width:32px;height:32px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700}
+/* Botões quadrados do contador */
+</style>
+<main id="view"></main>
+<!-- Aqui o JavaScript desenha a aba escolhida -->
+
+<!-- ===================== QUADRO KANBAN ===================== -->
+<style>
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+/* Barra de filtros acima do quadro */
+.chip{border:1px solid var(--line);background:var(--panel);padding:5px 12px;font-family:"JetBrains Mono",monospace;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+/* Botão de filtro em fonte monoespaçada */
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+/* Filtro ativo em azul elétrico */
+.sw{width:10px;height:10px;display:inline-block}
+/* Quadradinho de cor da prioridade */
+.board{display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+/* Quadro com 4 colunas e rolagem lateral no celular */
+.col{background:color-mix(in srgb,var(--line) 45%,transparent);border:1px solid var(--line);padding:10px;min-height:200px;scroll-snap-align:start;min-width:0}
+/* Coluna de status */
+.col.over{outline:2px dashed var(--accent)}
+/* Coluna destacada ao arrastar um card por cima */
+.colh{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px;font-weight:600;font-family:"Space Grotesk",sans-serif;text-transform:uppercase;font-size:13px;letter-spacing:.05em}
+/* Cabeçalho da coluna */
+.colh .n{font-size:12px;color:var(--muted);background:var(--panel);padding:1px 8px;font-family:"JetBrains Mono",monospace}
+/* Contagem de cards na coluna */
+.card{background:var(--panel);border:1px solid var(--line);padding:10px 12px 10px 14px;margin-bottom:8px;box-shadow:var(--shadow);border-left:5px solid var(--line);cursor:grab;position:relative}
+/* Card individual com faixa colorida à esquerda */
+.card.alta{border-left-color:var(--alta)}
+/* Faixa vermelha: prioridade alta */
+.card.media{border-left-color:var(--media)}
+/* Faixa âmbar: prioridade média */
+.card.continua{border-left-color:var(--continua)}
+/* Faixa verde-azulada: prioridade contínua */
+.card.done .ct{text-decoration:line-through;opacity:.6}
+/* Título riscado quando concluído */
+.ct{font-weight:600;margin-bottom:6px;cursor:pointer}
+/* Título do card */
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;align-items:center}
+/* Linha de informações do card */
+.tag{padding:2px 8px;background:var(--line);white-space:nowrap;font-family:"JetBrains Mono",monospace;font-size:11px}
+/* Etiqueta pequena em monoespaçada, estilo badge de instrumento */
+.tag.late{background:var(--alta);color:#fff}
+/* Etiqueta de prazo vencido */
+.tag.soon{background:var(--media);color:#2a1a05}
+/* Etiqueta de prazo próximo */
+.pt{color:#fff}
+/* Texto branco nas etiquetas de prioridade */
+.st{font-size:12px;border:1px solid var(--line);background:var(--panel);padding:3px 4px;margin-top:8px;width:100%}
+/* Seletor de status dentro do card */
+.add{width:100%;border:1px dashed var(--muted);background:none;padding:8px;cursor:pointer;color:var(--muted)}
+/* Botão "+ Adicionar card" */
+</style>
+
+<!-- ===================== JANELA DE EDIÇÃO ===================== -->
+<style>
+.modal{position:fixed;inset:0;background:rgba(20,14,10,.45);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow-y:auto;z-index:20}
+/* Fundo escurecido da janela de edição */
+.modal.open{display:flex}
+/* Janela visível */
+.dlg{background:var(--panel);border-top:3px solid var(--blue);width:min(620px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+/* Caixa da janela */
+.dlg label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+/* Rótulos dos campos */
+.dlg input[type=text],.dlg input[type=date],.dlg textarea,.dlg select{width:100%;border:1px solid var(--line);padding:8px 10px;background:var(--bg)}
+/* Campos de texto, data e seleção */
+.dlg textarea{min-height:70px;resize:vertical}
+/* Área de descrição */
+.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+/* Três campos lado a lado */
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0}
+/* Linha de item do checklist */
+.chk input[type=text]{flex:1}
+/* Texto do item ocupa o espaço */
+.x{border:0;background:none;cursor:pointer;color:var(--muted);font-size:18px}
+/* Botão de remover (×) */
+.btns{display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+/* Linha de botões da janela */
+.btn{border:1px solid var(--line);background:var(--panel);padding:8px 16px;cursor:pointer;font-weight:600}
+/* Botão padrão */
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* Botão principal (Salvar) em azul elétrico */
+.btn.del{color:var(--alta)}
+/* Botão de excluir em vermelho */
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-left:3px solid var(--blue);padding:9px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+/* Mensagem rápida no rodapé */
+.toast.show{opacity:1}
+/* Mensagem visível */
+@media (max-width:560px){.two{grid-template-columns:1fr}.top h1{font-size:22px}.top{padding:14px 16px 6px}.top .sub{font-size:12px}}
+/* Ajustes para telas pequenas: topo mais compacto */
+.mjump{display:none}
+/* Atalhos de status: escondidos no computador */
+@media (max-width:700px){.board{display:block;overflow:visible}.col{display:none}.col.act{display:block}.mjump{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.mjump .chip{flex:none}.toolbar{flex-wrap:nowrap;overflow-x:auto}.toolbar .chip{flex:none}}
+/* No celular: uma coluna por vez, escolhida pelos botões de status; filtros numa linha só com rolagem lateral */
+@media (max-width:700px){.card{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center;padding:8px 10px 8px 12px;margin-bottom:6px;border-left-width:4px}.ct{grid-column:1/-1;font-size:14px;line-height:1.3;margin-bottom:5px}.meta{gap:4px}.tag{font-size:10px;padding:1px 6px}.st{width:auto;margin-top:0;font-size:11px;padding:2px 2px;max-width:118px}.col{padding:8px}.colh{padding:2px 4px 8px}}
+/* Cards compactos no celular: título menor, etiquetas menores e o seletor de status na mesma linha das etiquetas */
+#cMax{border:1px solid var(--line);background:var(--bg);padding:6px 8px}
+/* Campo da meta do contador no estilo do tema */
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+<!-- Fundo da janela de edição -->
+  <div class="dlg">
+  <!-- Caixa da janela -->
+    <h2 id="mTitle">Editar card</h2>
+    <!-- Título da janela -->
+    <label for="fTitle">Meta / tarefa</label>
+    <!-- Rótulo do título -->
+    <input type="text" id="fTitle">
+    <!-- Campo do título -->
+    <label for="fDesc">Descrição</label>
+    <!-- Rótulo da descrição -->
+    <textarea id="fDesc"></textarea>
+    <!-- Campo da descrição -->
+    <div class="two">
+    <!-- Linha com prazo, prioridade e status -->
+      <div><label for="fDue">Prazo</label><input type="date" id="fDue"></div>
+      <!-- Campo de data -->
+      <div><label for="fPri">Prioridade</label><select id="fPri"></select></div>
+      <!-- Seleção de prioridade -->
+      <div><label for="fSt">Status</label><select id="fSt"></select></div>
+      <!-- Seleção de status -->
+    </div>
+    <!-- Fim da linha -->
+    <label for="fArea">Área (aba)</label>
+    <!-- Rótulo da área -->
+    <select id="fArea"></select>
+    <!-- Seleção da aba onde o card fica -->
+    <div id="fCounterWrap">
+    <!-- Bloco do contador (ex.: livros lidos) -->
+      <label>Contador</label>
+      <!-- Rótulo do contador -->
+      <div class="counter"><button type="button" id="cMinus">−</button><b id="cVal">0</b> de <input type="number" id="cMax" min="1" style="width:70px"><button type="button" id="cPlus">+</button></div>
+      <!-- Botões −/+ e campo da meta total -->
+    </div>
+    <!-- Fim do contador -->
+    <label>Checklist</label>
+    <!-- Rótulo do checklist -->
+    <div id="fChecks"></div>
+    <!-- Itens do checklist -->
+    <div style="display:flex;gap:6px;margin-top:6px"><input type="text" id="fNewCheck" placeholder="Novo item do checklist…" style="flex:1;border:1px solid var(--line);padding:8px 10px;background:var(--bg)"><button class="btn" type="button" id="fAddCheck">Adicionar</button></div>
+    <!-- Campo e botão para adicionar item -->
+    <div class="btns">
+    <!-- Botões de ação -->
+      <button class="btn del" type="button" id="bDel">Excluir</button>
+      <!-- Excluir card -->
+      <span style="display:flex;gap:8px"><button class="btn" type="button" id="bCancel">Cancelar</button><button class="btn pri" type="button" id="bSave">Salvar</button></span>
+      <!-- Cancelar e Salvar -->
+    </div>
+    <!-- Fim dos botões -->
+  </div>
+  <!-- Fim da caixa -->
+</div>
+<!-- Fim da janela -->
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+<!-- Seletor de arquivo escondido, usado para importar o plano ou restaurar backup -->
+<!-- Mensagem rápida -->
+
+<!-- ===================== HOJE / CALENDÁRIO / LIMITES ===================== -->
+<style>
+.habit{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
+/* Linha de hábito do dia */
+.habit input{width:20px;height:20px;accent-color:var(--s-concluido)}
+/* Caixa de seleção do hábito */
+.habit.ok span{text-decoration:line-through;color:var(--muted)}
+/* Hábito feito fica riscado */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px}
+/* Faixa dos 7 dias da semana */
+.day{padding:8px 2px;font-family:"JetBrains Mono",monospace;background:var(--line);cursor:pointer}
+/* Caixinha de cada dia */
+.day.sel{outline:2px solid var(--blue)}
+/* Dia selecionado */
+.day b{display:block;font-size:16px}
+/* Número do dia */
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+/* Grade de meses no calendário */
+.month h3{font-size:17px;margin-bottom:6px}
+/* Nome do mês */
+.mi{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer}
+/* Item de prazo dentro do mês */
+.mi .sw{margin-top:5px;flex:none}
+/* Cor da prioridade no item */
+.ok-ic{color:var(--s-concluido);font-weight:700}
+/* Ícone de concluído */
+.rules li{padding:7px 0;border-bottom:1px solid var(--line)}
+/* Itens das listas de princípios */
+</style>
+
+<!-- ===================== LÓGICA (JavaScript) ===================== -->
+<script>
+// ---------- Configuração das abas ----------
+const TABS = [ // Lista de abas do aplicativo
+  { id: "visao", label: "Visão geral", kind: "overview" }, // Painel com resumo e progresso
+  { id: "hoje", label: "Hoje", kind: "today" }, // Checklist de hábitos diários
+  { id: "financeira", label: "💰 Financeira", kind: "board" }, // Quadro de metas financeiras
+  { id: "profissional", label: "💼 Profissional", kind: "board" }, // Quadro da Adaliz e carreira
+  { id: "pessoal", label: "📚 Pessoal", kind: "board" }, // Quadro de metas pessoais
+  { id: "saude", label: "🏃‍♀️ Saúde e esporte", kind: "board" }, // Quadro de treinos e corrida
+  { id: "emocional", label: "💛 Emocional", kind: "board" }, // Quadro de metas emocionais
+  { id: "espiritual", label: "🙏 Espiritual", kind: "board" }, // Quadro de metas espirituais
+  { id: "calendario", label: "📅 Calendário 2027", kind: "calendar" }, // Prazos mês a mês
+  { id: "limites", label: "🛡️ Meus princípios", kind: "limits" } // O que não aceito mais, ambientes e regras
+]; // Fim da lista de abas
+const BOARD_TABS = TABS.filter(t => t.kind === "board"); // Só as abas que são quadros kanban
+
+// ---------- Status (colunas) ----------
+const STATUSES = [ // As quatro colunas de cada quadro
+  { id: "definir", label: "A definir", color: "var(--s-definir)" }, // Ainda sem plano
+  { id: "pendente", label: "Pendente", color: "var(--s-pendente)" }, // Precisa ser feito
+  { id: "aguardando", label: "Aguardando conclusão", color: "var(--s-aguardando)" }, // Em andamento
+  { id: "concluido", label: "Concluído", color: "var(--s-concluido)" } // Feito!
+]; // Fim dos status
+
+// ---------- Prioridades (cores) ----------
+const PRIORITIES = { // Três níveis de prioridade do plano
+  alta: { label: "Alta", color: "var(--alta)" }, // Vermelho
+  media: { label: "Média", color: "var(--media)" }, // Âmbar
+  continua: { label: "Contínua", color: "var(--continua)" } // Verde-azulado
+}; // Fim das prioridades
+
+// ---------- Função curta para criar cards padrão ----------
+function C(id, tab, title, priority, due, desc, checklist, counter) { // Monta um card com valores padrão
+  return { // Devolve o objeto do card
+    id, tab, title, priority, // Identificador, aba, título e prioridade
+    due: due || "", // Prazo no formato AAAA-MM-DD (vazio = sem data)
+    desc: desc || "", // Descrição
+    status: "pendente", // Todo card começa como pendente
+    checklist: (checklist || []).map(t => ({ t, done: false })), // Converte textos em itens desmarcados
+    counter: counter ? { cur: 0, max: counter } : null, // Contador opcional (ex.: 0 de 10 livros)
+    deleted: false // Marca de exclusão
+  }; // Fim do objeto
+} // Fim da função C
+
+// ---------- Seu plano 2027 (cards iniciais) ----------
+const DEFAULT_CARDS = []; // Sem cards no código: o plano vem do arquivo importado (assim nada pessoal fica público)
+
+// ---------- Hábitos diários ----------
+let HABITS = []; // Hábitos diários: vêm do arquivo do plano
+
+// ---------- Estado do aplicativo ----------
+const state = { // Tudo que o app precisa lembrar enquanto está aberto
+  cards: new Map(), // Cards por id
+  days: {}, // Hábitos marcados por data (AAAA-MM-DD)
+  filter: "todas", // Filtro de prioridade ativo
+  selDay: todayISO() < "2027-01-01" ? "2027-01-01" : todayISO(), // Dia escolhido na aba "Hoje" (antes do início do plano, abre em 01/01/2027)
+  db: null, // Banco de dados na nuvem (quando disponível)
+  mode: "loading", // "loading" | "cloud" | "local"
+  content: null, // Textos pessoais do plano (versículo, lembrete, listas)
+  editing: null, // Card aberto na janela de edição
+  mcol: "pendente" // Coluna mostrada no celular
+}; // Fim do estado
+const LS_KEY = "plano2027-app-v1"; // Nome da chave no armazenamento do aparelho
+
+// ---------- Utilidades ----------
+function todayISO() { // Data de hoje no formato AAAA-MM-DD (fuso local)
+  const d = new Date(); // Agora
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); // Monta o texto da data
+} // Fim de todayISO
+function parseISO(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); } // Converte texto em data local
+function fmtDate(s) { if (!s) return ""; const [y, m, d] = s.split("-"); return d + "/" + m + "/" + y; } // Mostra a data como DD/MM/AAAA
+function daysUntil(s) { return Math.round((parseISO(s) - parseISO(todayISO())) / 86400000); } // Quantos dias faltam até a data
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; } // Cria um elemento com classe e texto seguro
+function clone(o) { return JSON.parse(JSON.stringify(o)); } // Faz uma cópia independente de um objeto
+function activeCards() { return [...state.cards.values()].filter(c => !c.deleted); } // Todos os cards que não foram excluídos
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200); } // Mostra uma mensagem rápida
+const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]; // Nomes dos meses
+
+// ---------- Carregar dados iniciais ----------
+function loadDefaults() { DEFAULT_CARDS.forEach(c => state.cards.set(c.id, clone(c))); } // Coloca os cards padrão no estado
+function loadLocal() { // Lê o que foi salvo no navegador (modo sem nuvem)
+  try { // Tenta ler (pode falhar em alguns navegadores)
+    const raw = localStorage.getItem(LS_KEY); // Texto salvo
+    if (!raw) return; // Nada salvo ainda
+    const saved = JSON.parse(raw); // Converte o texto em objeto
+    applyPlan(saved); // Coloca cards, hábitos marcados e textos no estado
+  } catch (e) { /* Se der erro, segue com os cards padrão */ } // Fim da leitura
+} // Fim de loadLocal
+function saveLocal() { // Salva tudo no navegador
+  try { // Tenta salvar
+    const cards = {}; // Objeto para os cards
+    state.cards.forEach((c, id) => { cards[id] = c; }); // Copia cada card
+    localStorage.setItem(LS_KEY, JSON.stringify({ app: "plano-2027", version: 1, content: state.content, cards, days: state.days })); // Grava em texto
+  } catch (e) { toast("Não consegui salvar neste aparelho"); } // Avisa se o armazenamento falhar
+} // Fim de saveLocal
+
+// ---------- Plano, backup e restauração ----------
+function applyPlan(data) { // Coloca um plano (importado ou salvo) no estado
+  state.cards = new Map(); // Começa sem cards
+  Object.values(data.cards || {}).forEach(c => state.cards.set(c.id, c)); // Cards do plano
+  state.days = data.days || {}; // Hábitos marcados
+  state.content = data.content || null; // Textos pessoais
+  HABITS = (state.content && state.content.habits) || []; // Hábitos diários
+  fillTexts(); // Atualiza os textos fixos da página
+} // Fim de applyPlan
+function fillTexts() { // Preenche os subtítulos com o lema do plano
+  const m = (state.content && state.content.motto) || "Meu plano"; // Lema ou texto padrão
+  document.getElementById("motto").textContent = m; // Subtítulo do topo
+  document.getElementById("dmotto").textContent = m; // Subtítulo do menu
+} // Fim de fillTexts
+function canEdit() { return true; } // No app, tudo é salvo no aparelho na hora
+function persistCard(card) { state.cards.set(card.id, card); saveLocal(); } // Salva um card no aparelho
+function persistDay(date) { saveLocal(); } // Salva os hábitos no aparelho
+function setSync() { document.getElementById("mDot").style.background = "var(--s-concluido)"; document.getElementById("syncDot").style.background = "var(--s-concluido)"; document.getElementById("syncText").textContent = "Salvo neste aparelho"; } // Indicador verde: salvo no aparelho
+function backupJSON() { const cards = {}; state.cards.forEach((c, id) => { cards[id] = c; }); return JSON.stringify({ app: "plano-2027", version: 1, savedAt: new Date().toISOString(), content: state.content, cards, days: state.days }, null, 2); } // Monta o texto do backup
+async function downloadBackup() { // Baixa (ou compartilha) um arquivo de backup
+  const name = "Plano 2027 backup " + todayISO() + ".json"; // Nome do arquivo com a data
+  const file = new File([backupJSON()], name, { type: "application/json" }); // Arquivo do backup
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Backup Plano 2027" }); return; } } catch (e) { if (e && e.name === "AbortError") return; } // No celular, abre a tela de compartilhar (Drive, WhatsApp, e-mail…)
+  const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); // Senão, baixa o arquivo
+  toast("Backup baixado"); // Confirma
+} // Fim de downloadBackup
+let restoreArmed = false; // Pede dois toques antes de substituir os dados
+function pickFile() { document.getElementById("fileIn").value = ""; document.getElementById("fileIn").click(); } // Abre o seletor de arquivo
+document.getElementById("fileIn").onchange = async e => { // Quando um arquivo é escolhido
+  const f = e.target.files[0]; if (!f) return; // Nenhum arquivo
+  try { // Tenta ler
+    const data = JSON.parse(await f.text()); // Converte o texto em objeto
+    if (data.app !== "plano-2027" || !data.cards) throw new Error("formato"); // Confere se é um arquivo do plano
+    applyPlan(data); saveLocal(); closeMenu(); render(); toast("Plano carregado ✓"); // Aplica, salva e redesenha
+  } catch (err) { toast("Esse arquivo não é um plano válido"); } // Arquivo errado
+}; // Fim do seletor
+document.getElementById("dBackup").onclick = downloadBackup; // Botão de backup do menu
+document.getElementById("dRestore").onclick = () => { // Botão de restaurar do menu
+  const b = document.getElementById("dRestore"); // Botão
+  if (!restoreArmed && state.cards.size) { restoreArmed = true; b.textContent = "Toque de novo"; toast("Restaurar substitui os dados atuais"); setTimeout(() => { restoreArmed = false; b.textContent = "Restaurar"; }, 3500); return; } // Primeiro toque avisa
+  restoreArmed = false; b.textContent = "Restaurar"; pickFile(); // Segundo toque abre o seletor
+}; // Fim do restaurar
+function renderWelcome(view) { // Tela inicial quando ainda não há plano no aparelho
+  const p = el("div", "panel"); p.style.maxWidth = "560px"; p.style.margin = "20px auto"; view.appendChild(p); // Painel central
+  p.appendChild(el("h2", null, "Bem-vinda ao Plano 2027")); // Título
+  p.appendChild(el("p", "muted", "Para começar, importe o arquivo do seu plano (Meu Plano 2027.json). Ele fica salvo só neste aparelho — nada vai para a internet.")); // Explicação
+  const b = el("button", "btn pri", "Importar meu plano"); b.type = "button"; b.onclick = pickFile; p.appendChild(b); // Botão de importar
+  p.appendChild(el("p", "muted", "Dica: depois, use \"Baixar backup\" no menu ☰ de vez em quando e guarde o arquivo no Drive.")); // Dica de backup
+} // Fim de renderWelcome
+function backupPanel(g) { // Painel de backup na visão geral
+  const p = el("div", "panel"); g.appendChild(p); p.appendChild(el("h2", null, "Backup")); // Painel e título
+  let last = ""; try { last = localStorage.getItem(LS_KEY + "-lastbackup") || ""; } catch (e) {} // Data do último backup
+  p.appendChild(el("p", "muted", "Seus dados ficam só neste aparelho. Faça um backup toda semana e guarde no Drive." + (last ? " Último backup: " + fmtDate(last) + "." : " Você ainda não fez backup."))); // Explicação
+  const b = el("button", "btn pri", "Baixar backup agora"); b.type = "button"; b.onclick = async () => { await downloadBackup(); try { localStorage.setItem(LS_KEY + "-lastbackup", todayISO()); } catch (e) {} render(); }; p.appendChild(b); // Botão
+} // Fim de backupPanel
+
+// ---------- Abas ----------
+function currentTab() { const h = location.hash.slice(1); return TABS.find(t => t.id === h) ? h : "visao"; } // Aba atual pelo endereço (#financeira etc.)
+function renderTabs() { // Desenha a barra de abas
+  const nav = document.getElementById("tabs"); nav.textContent = ""; // Limpa a barra
+  TABS.forEach(t => { // Para cada aba
+    const b = el("button", "tab", t.label); // Cria o botão
+    b.setAttribute("role", "tab"); // Acessibilidade
+    b.setAttribute("aria-selected", String(t.id === currentTab())); // Marca a selecionada
+    b.onclick = () => { location.hash = t.id; }; // Ao clicar, muda o endereço
+    nav.appendChild(b); // Coloca na barra
+  }); // Fim do loop
+  const dnav = document.getElementById("dnav"); dnav.textContent = ""; // Limpa a lista do menu do celular
+  TABS.forEach(t => { // Para cada aba
+    const d = el("button", "ditem", t.label); d.type = "button"; // Item do menu
+    if (t.id === currentTab()) d.setAttribute("aria-current", "page"); // Marca a aba atual
+    d.onclick = () => { closeMenu(); location.hash = t.id; window.scrollTo(0, 0); }; // Fecha o menu, troca de aba e volta ao topo
+    dnav.appendChild(d); // Coloca na lista
+  }); // Fim do loop do menu
+  document.getElementById("curTab").textContent = TABS.find(t => t.id === currentTab()).label; // Nome da aba atual na barra
+} // Fim de renderTabs
+function openMenu() { document.getElementById("drawer").classList.add("open"); document.getElementById("menuBtn").setAttribute("aria-expanded", "true"); } // Abre o menu lateral
+function closeMenu() { document.getElementById("drawer").classList.remove("open"); document.getElementById("menuBtn").setAttribute("aria-expanded", "false"); } // Fecha o menu lateral
+document.getElementById("menuBtn").onclick = openMenu; // Botão ☰ abre o menu
+document.getElementById("drawer").onclick = e => { if (e.target.id === "drawer") closeMenu(); }; // Tocar fora do painel fecha
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); }); // Esc fecha
+
+// ---------- Desenho geral ----------
+function render() { // Redesenha a tela inteira
+  renderTabs(); // Abas
+  const tab = TABS.find(t => t.id === currentTab()); // Aba atual
+  const view = document.getElementById("view"); view.textContent = ""; // Limpa o conteúdo
+  if (!state.content) { renderWelcome(view); return; } // Sem plano ainda: mostra a tela de importar
+  if (tab.kind === "overview") renderOverview(view); // Visão geral
+  else if (tab.kind === "today") renderToday(view); // Hoje
+  else if (tab.kind === "board") renderBoard(view, tab); // Quadro kanban
+  else if (tab.kind === "calendar") renderCalendar(view); // Calendário
+  else renderLimits(view); // Princípios
+} // Fim de render
+
+// ---------- Visão geral ----------
+function renderOverview(view) { // Painel inicial
+  const g = el("div", "grid g2"); view.appendChild(g); // Grade de painéis
+  const v = el("div", "panel verse"); g.appendChild(v); // Painel do versículo
+  v.appendChild(el("h2", null, state.content.verseTitle || "")); // Título
+  v.appendChild(el("blockquote", null, state.content.verseText || "")); // Versículo
+  v.appendChild(el("small", null, state.content.verseNote || "")); // Referência e frase
+  const left = daysUntil("2027-01-01"); // Dias que faltam para o plano começar
+  if (left > 0) { const cd = el("div", "panel"); g.appendChild(cd); cd.appendChild(el("h2", null, "Contagem regressiva")); const r = el("div", "row"); r.append(el("span", "big", String(left)), el("span", "muted", left === 1 ? "dia para começar o plano" : "dias para começar o plano")); cd.appendChild(r); cd.appendChild(el("div", "muted", "O Plano Estratégico 2027 começa em 01/01/2027. Use estes dias para ajustar suas metas e prazos.")); } // Mostra a contagem só antes do início
+  const f = el("div", "panel"); g.appendChild(f); // Painel da fórmula
+  const fm = el("div", "formula"); fm.append("meta = desejo + ", el("b", null, "prazo de validade")); f.appendChild(fm); // Fórmula
+  const rm = el("div", "panel reminder"); rm.style.marginTop = "10px"; rm.style.boxShadow = "none"; f.appendChild(rm); // Lembrete
+  rm.appendChild(el("b", null, "Lembrete diário")); // Título do lembrete
+  rm.appendChild(el("div", null, state.content.reminder || "")); // Texto do lembrete
+
+  const cards = activeCards(); // Cards ativos
+  const done = cards.filter(c => c.status === "concluido").length; // Quantos concluídos
+  const p = el("div", "panel"); g.appendChild(p); // Painel de progresso
+  p.appendChild(el("h2", null, "Meu progresso em 2027")); // Título
+  const bigRow = el("div", "row"); bigRow.append(el("span", "big", done + "/" + cards.length), el("span", "muted", "metas concluídas")); p.appendChild(bigRow); // Número grande
+  BOARD_TABS.forEach(t => { // Uma barra por área
+    const cs = cards.filter(c => c.tab === t.id); // Cards da área
+    const d = cs.filter(c => c.status === "concluido").length; // Concluídos da área
+    const r = el("div", "row"); r.append(el("span", null, t.label), el("span", "muted", d + "/" + cs.length)); p.appendChild(r); // Rótulo e contagem
+    const bar = el("div", "bar"), i = el("i"); i.style.width = (cs.length ? Math.round(d / cs.length * 100) : 0) + "%"; bar.appendChild(i); p.appendChild(bar); // Barra de progresso
+  }); // Fim das áreas
+
+  const up = el("div", "panel"); g.appendChild(up); // Painel de próximos prazos
+  up.appendChild(el("h2", null, "Próximos prazos")); // Título
+  const ul = el("ul", "list"); up.appendChild(ul); // Lista
+  cards.filter(c => c.due && c.status !== "concluido").sort((a, b) => a.due.localeCompare(b.due)).slice(0, 7).forEach(c => { // 7 prazos mais próximos
+    const li = el("li"); const sw = el("span", "sw"); sw.style.background = PRIORITIES[c.priority].color; // Linha com cor da prioridade
+    const n = daysUntil(c.due); // Dias restantes
+    li.append(sw, el("span", null, c.title)); // Título
+    const tag = el("span", "tag" + (n < 0 ? " late" : n <= 14 ? " soon" : ""), fmtDate(c.due)); tag.style.marginLeft = "auto"; li.appendChild(tag); // Data com cor de urgência
+    li.onclick = () => openModal(c.id); // Abre o card ao clicar
+    ul.appendChild(li); // Coloca na lista
+  }); // Fim dos prazos
+
+  const ct = el("div", "panel"); g.appendChild(ct); // Painel dos contadores
+  ct.appendChild(el("h2", null, "Metas contínuas")); // Título
+  cards.filter(c => c.counter).forEach(c => { // Cada card com contador
+    const r = el("div", "row"); r.appendChild(el("span", null, c.title)); // Nome
+    r.appendChild(counterEl(c)); ct.appendChild(r); // Contador com botões
+    const bar = el("div", "bar"), i = el("i"); i.style.width = Math.min(100, Math.round(c.counter.cur / c.counter.max * 100)) + "%"; bar.appendChild(i); ct.appendChild(bar); // Barra
+  }); // Fim dos contadores
+  backupPanel(g); // Painel de backup
+} // Fim de renderOverview
+function counterEl(c) { // Cria o controle − 0/10 +
+  const w = el("div", "counter"); // Caixa
+  const minus = el("button", null, "−"), plus = el("button", null, "+"); // Botões
+  minus.type = plus.type = "button"; // Não enviam formulário
+  minus.setAttribute("aria-label", "Diminuir"); plus.setAttribute("aria-label", "Aumentar"); // Acessibilidade
+  minus.onclick = e => { e.stopPropagation(); bump(c.id, -1); }; // Diminui
+  plus.onclick = e => { e.stopPropagation(); bump(c.id, 1); }; // Aumenta
+  w.append(minus, el("b", null, c.counter.cur + "/" + c.counter.max), plus); // Monta
+  return w; // Devolve
+} // Fim de counterEl
+function bump(id, delta) { // Muda o contador de um card
+  if (!canEdit()) return; // Espera sincronizar
+  const c = clone(state.cards.get(id)); // Cópia do card
+  c.counter.cur = Math.max(0, Math.min(c.counter.max, c.counter.cur + delta)); // Novo valor dentro do limite
+  if (c.counter.cur >= c.counter.max && c.status !== "concluido") { c.status = "concluido"; toast("Meta alcançada! 🎉"); } // Concluiu a meta
+  persistCard(c); render(); // Salva e redesenha
+} // Fim de bump
+
+// ---------- Quadro kanban ----------
+function renderBoard(view, tab) { // Desenha um quadro de uma área
+  const bar = el("div", "toolbar"); view.appendChild(bar); // Barra de filtros
+  bar.appendChild(el("b", null, "Prioridade:")); // Rótulo
+  [["todas", "Todas", null], ...Object.entries(PRIORITIES).map(([k, p]) => [k, p.label, p.color])].forEach(([k, label, color]) => { // Um botão por prioridade
+    const b = el("button", "chip"); if (color) { const sw = el("span", "sw"); sw.style.background = color; b.appendChild(sw); } // Quadradinho de cor
+    b.append(label); b.setAttribute("aria-pressed", String(state.filter === k)); // Texto e estado
+    b.onclick = () => { state.filter = k; render(); }; // Ao clicar, filtra
+    bar.appendChild(b); // Coloca na barra
+  }); // Fim dos filtros
+  const jump = el("div", "mjump"); view.appendChild(jump); // Atalhos de coluna (só aparecem no celular)
+  const board = el("div", "board"); view.appendChild(board); // Área das colunas
+  const cards = activeCards().filter(c => c.tab === tab.id && (state.filter === "todas" || c.priority === state.filter)); // Cards desta aba e filtro
+  const order = { alta: 0, media: 1, continua: 2 }; // Ordem das prioridades
+  STATUSES.forEach(s => { // Uma coluna por status
+    const col = el("div", "col" + (state.mcol === s.id ? " act" : "")); col.dataset.status = s.id; board.appendChild(col); // Coluna (marcada como ativa se for a escolhida no celular)
+    const inCol = cards.filter(c => c.status === s.id).sort((a, b) => order[a.priority] - order[b.priority] || (a.due || "9").localeCompare(b.due || "9")); // Cards da coluna, ordenados
+    const h = el("div", "colh"); const t = el("span"); const sw = el("span", "sw"); sw.style.background = s.color; sw.style.marginRight = "6px"; t.append(sw, s.label); h.append(t, el("span", "n", String(inCol.length))); col.appendChild(h); // Cabeçalho
+    inCol.forEach(c => col.appendChild(cardEl(c))); // Cards
+    const j = el("button", "chip"); const jsw = el("span", "sw"); jsw.style.background = s.color; j.append(jsw, s.label + " · " + inCol.length); j.setAttribute("aria-pressed", String(state.mcol === s.id)); j.onclick = () => { state.mcol = s.id; render(); }; jump.appendChild(j); // Botão que mostra esta coluna no celular
+    const add = el("button", "add", "+ Adicionar card"); add.onclick = () => openModal(null, tab.id, s.id); col.appendChild(add); // Botão de novo card
+    col.ondragover = e => { e.preventDefault(); col.classList.add("over"); }; // Permite soltar
+    col.ondragleave = () => col.classList.remove("over"); // Tira o destaque
+    col.ondrop = e => { e.preventDefault(); col.classList.remove("over"); const id = e.dataTransfer.getData("text/plain"); if (id) setStatus(id, s.id); }; // Ao soltar, muda o status
+  }); // Fim das colunas
+} // Fim de renderBoard
+function cardEl(c) { // Desenha um card
+  const d = el("div", "card " + c.priority + (c.status === "concluido" ? " done" : "")); // Caixa com cor da prioridade
+  d.draggable = true; // Pode ser arrastado
+  d.ondragstart = e => e.dataTransfer.setData("text/plain", c.id); // Leva o id ao arrastar
+  const t = el("div", "ct", c.title); t.onclick = () => openModal(c.id); d.appendChild(t); // Título que abre a edição
+  const m = el("div", "meta"); d.appendChild(m); // Linha de informações
+  const pt = el("span", "tag pt", PRIORITIES[c.priority].label); pt.style.background = PRIORITIES[c.priority].color; m.appendChild(pt); // Etiqueta da prioridade
+  if (c.due) { // Se tem prazo
+    const n = daysUntil(c.due); const late = n < 0 && c.status !== "concluido"; // Está atrasado?
+    m.appendChild(el("span", "tag" + (late ? " late" : n <= 14 && c.status !== "concluido" ? " soon" : ""), "📅 " + fmtDate(c.due) + (late ? " · atrasado" : ""))); // Etiqueta da data
+  } // Fim do prazo
+  if (c.checklist.length) m.appendChild(el("span", "tag", "☑ " + c.checklist.filter(i => i.done).length + "/" + c.checklist.length)); // Progresso do checklist
+  if (c.counter) m.appendChild(el("span", "tag", "🔢 " + c.counter.cur + "/" + c.counter.max)); // Contador
+  const sel = el("select", "st"); sel.setAttribute("aria-label", "Status"); // Seletor de status (útil no celular)
+  STATUSES.forEach(s => { const o = el("option", null, s.label); o.value = s.id; o.selected = s.id === c.status; sel.appendChild(o); }); // Opções
+  sel.onchange = () => setStatus(c.id, sel.value); // Muda o status
+  d.appendChild(sel); // Coloca no card
+  return d; // Devolve o card
+} // Fim de cardEl
+function setStatus(id, status) { // Muda o status de um card
+  if (!canEdit()) { render(); return; } // Espera sincronizar
+  const c = clone(state.cards.get(id)); if (c.status === status) return; // Nada a fazer
+  c.status = status; persistCard(c); render(); // Salva e redesenha
+  if (status === "concluido") toast("Concluído! Glória a Deus 🙌"); // Comemora
+} // Fim de setStatus
+
+// ---------- Janela de edição ----------
+function fillSelect(id, entries, value) { const s = document.getElementById(id); s.textContent = ""; entries.forEach(([v, l]) => { const o = el("option", null, l); o.value = v; o.selected = v === value; s.appendChild(o); }); } // Preenche um seletor
+function openModal(id, tab, status) { // Abre a edição de um card (ou cria um novo)
+  const base = id ? clone(state.cards.get(id)) : { id: "c" + Date.now().toString(36), tab, title: "", desc: "", due: "", priority: "media", status: status || "pendente", checklist: [], counter: null, deleted: false }; // Card existente ou novo
+  state.editing = base; // Guarda o card em edição
+  document.getElementById("mTitle").textContent = id ? "Editar card" : "Novo card"; // Título da janela
+  document.getElementById("fTitle").value = base.title; // Preenche título
+  document.getElementById("fDesc").value = base.desc; // Preenche descrição
+  document.getElementById("fDue").value = base.due; // Preenche prazo
+  fillSelect("fPri", Object.entries(PRIORITIES).map(([k, p]) => [k, p.label]), base.priority); // Prioridades
+  fillSelect("fSt", STATUSES.map(s => [s.id, s.label]), base.status); // Status
+  fillSelect("fArea", BOARD_TABS.map(t => [t.id, t.label]), base.tab); // Áreas
+  document.getElementById("bDel").style.visibility = id ? "visible" : "hidden"; // Só mostra Excluir em card existente
+  renderCounterEdit(); renderChecks(); // Contador e checklist
+  document.getElementById("modal").classList.add("open"); // Mostra a janela
+  document.getElementById("fTitle").focus(); // Cursor no título
+} // Fim de openModal
+function renderCounterEdit() { // Mostra o contador na janela
+  const c = state.editing; const wrap = document.getElementById("fCounterWrap"); // Card e bloco
+  document.getElementById("cVal").textContent = c.counter ? c.counter.cur : 0; // Valor atual
+  document.getElementById("cMax").value = c.counter ? c.counter.max : ""; // Meta total
+  document.getElementById("cMax").placeholder = "meta"; // Dica do campo
+  wrap.style.opacity = c.counter ? "1" : ".7"; // Mais suave se ainda não usa contador
+} // Fim de renderCounterEdit
+function renderChecks() { // Mostra os itens do checklist na janela
+  const box = document.getElementById("fChecks"); box.textContent = ""; // Limpa
+  state.editing.checklist.forEach((item, i) => { // Para cada item
+    const r = el("div", "chk"); // Linha
+    const cb = el("input"); cb.type = "checkbox"; cb.checked = item.done; cb.onchange = () => { item.done = cb.checked; }; // Caixa de marcar
+    const tx = el("input"); tx.type = "text"; tx.value = item.t; tx.oninput = () => { item.t = tx.value; }; tx.style.cssText = "border:1px solid var(--line);padding:6px 8px;background:var(--bg)"; // Texto editável
+    const x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "Remover item"); x.onclick = () => { state.editing.checklist.splice(i, 1); renderChecks(); }; // Botão remover
+    r.append(cb, tx, x); box.appendChild(r); // Monta a linha
+  }); // Fim dos itens
+} // Fim de renderChecks
+function closeModal() { document.getElementById("modal").classList.remove("open"); state.editing = null; } // Fecha a janela
+document.getElementById("fAddCheck").onclick = () => { const inp = document.getElementById("fNewCheck"); const t = inp.value.trim(); if (!t) return; state.editing.checklist.push({ t, done: false }); inp.value = ""; renderChecks(); }; // Adiciona item ao checklist
+document.getElementById("fNewCheck").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("fAddCheck").click(); } }; // Enter também adiciona
+document.getElementById("cPlus").onclick = () => { const c = state.editing; if (!c.counter) c.counter = { cur: 0, max: Number(document.getElementById("cMax").value) || 1 }; c.counter.cur = Math.min(c.counter.max, c.counter.cur + 1); renderCounterEdit(); }; // Aumenta o contador
+document.getElementById("cMinus").onclick = () => { const c = state.editing; if (!c.counter) return; c.counter.cur = Math.max(0, c.counter.cur - 1); renderCounterEdit(); }; // Diminui o contador
+document.getElementById("cMax").onchange = e => { const c = state.editing; const v = Number(e.target.value); if (!v) { c.counter = null; } else { c.counter = { cur: c.counter ? Math.min(c.counter.cur, v) : 0, max: v }; } renderCounterEdit(); }; // Define ou remove a meta do contador
+document.getElementById("bCancel").onclick = closeModal; // Cancelar fecha
+document.getElementById("modal").onclick = e => { if (e.target.id === "modal") closeModal(); }; // Clicar fora fecha
+document.addEventListener("keydown", e => { if (e.key === "Escape" && state.editing) closeModal(); }); // Esc fecha
+document.getElementById("bSave").onclick = () => { // Salvar
+  if (!canEdit()) return; // Espera sincronizar
+  const c = state.editing; // Card em edição
+  c.title = document.getElementById("fTitle").value.trim(); // Lê o título
+  if (!c.title) { toast("Dê um nome para a meta"); return; } // Título obrigatório
+  c.desc = document.getElementById("fDesc").value.trim(); // Lê a descrição
+  c.due = document.getElementById("fDue").value; // Lê o prazo
+  c.priority = document.getElementById("fPri").value; // Lê a prioridade
+  c.status = document.getElementById("fSt").value; // Lê o status
+  c.tab = document.getElementById("fArea").value; // Lê a área
+  c.checklist = c.checklist.filter(i => i.t.trim()); // Remove itens vazios
+  persistCard(clone(c)); closeModal(); render(); toast("Salvo ✓"); // Salva, fecha e redesenha
+}; // Fim do Salvar
+document.getElementById("bDel").onclick = () => { // Excluir (em dois cliques, sem janela do navegador)
+  const b = document.getElementById("bDel"); // Botão
+  if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Clique de novo para excluir"; setTimeout(() => { b.dataset.confirm = ""; b.textContent = "Excluir"; }, 3000); return; } // Primeiro clique pede confirmação
+  if (!canEdit()) return; // Espera sincronizar
+  const c = clone(state.editing); c.deleted = true; persistCard(c); // Marca como excluído e salva
+  b.dataset.confirm = ""; b.textContent = "Excluir"; closeModal(); render(); toast("Card excluído"); // Limpa e redesenha
+}; // Fim do Excluir
+
+// ---------- Aba "Hoje" ----------
+function weekDates(iso) { // Os 7 dias (segunda a domingo) da semana de uma data
+  const d = parseISO(iso); const dow = (d.getDay() + 6) % 7; // Dia da semana com segunda = 0
+  const out = []; for (let i = 0; i < 7; i++) { const x = new Date(d); x.setDate(d.getDate() - dow + i); out.push(x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0")); } // Monta as datas
+  return out; // Devolve a semana
+} // Fim de weekDates
+function renderToday(view) { // Desenha a aba de hábitos
+  const g = el("div", "grid g2"); view.appendChild(g); // Grade
+  const p = el("div", "panel"); g.appendChild(p); // Painel do checklist
+  const sel = state.selDay; const hab = state.days[sel] || {}; // Dia escolhido e seus hábitos
+  const dObj = parseISO(sel); // Data como objeto
+  p.appendChild(el("h2", null, (sel === todayISO() ? "Hoje · " : "") + dObj.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }))); // Título com a data
+  const doneN = HABITS.filter(h => hab[h.id]).length; // Quantos feitos
+  const bar = el("div", "bar"), i = el("i"); i.style.width = Math.round(doneN / HABITS.length * 100) + "%"; bar.appendChild(i); p.appendChild(bar); // Barra do dia
+  p.appendChild(el("div", "muted", doneN + " de " + HABITS.length + " hábitos")); // Contagem
+  HABITS.forEach(h => { // Cada hábito
+    const lab = el("label", "habit" + (hab[h.id] ? " ok" : "")); // Linha clicável
+    const cb = el("input"); cb.type = "checkbox"; cb.checked = !!hab[h.id]; // Caixa
+    cb.onchange = () => { if (!canEdit()) { cb.checked = !cb.checked; return; } state.days[sel] = Object.assign({}, state.days[sel], { [h.id]: cb.checked }); persistDay(sel); render(); }; // Marca e salva
+    lab.append(cb, el("span", null, h.label)); p.appendChild(lab); // Monta a linha
+  }); // Fim dos hábitos
+
+  const w = el("div", "panel"); g.appendChild(w); // Painel da semana
+  w.appendChild(el("h2", null, "Minha semana")); // Título
+  const week = weekDates(sel); const strip = el("div", "week"); w.appendChild(strip); // Faixa da semana
+  const names = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]; // Nomes curtos
+  week.forEach((d, idx) => { // Cada dia
+    const n = HABITS.filter(h => (state.days[d] || {})[h.id]).length; // Hábitos feitos no dia
+    const box = el("div", "day" + (d === sel ? " sel" : "")); box.append(names[idx], el("b", null, d.slice(8)), el("span", null, n + "/" + HABITS.length)); // Caixinha
+    box.style.background = "color-mix(in srgb,var(--s-concluido) " + Math.round(n / HABITS.length * 70) + "%,var(--line))"; // Mais verde quanto mais hábitos
+    box.onclick = () => { state.selDay = d; render(); }; // Escolhe o dia
+    strip.appendChild(box); // Coloca na faixa
+  }); // Fim da semana
+  const runs = week.filter(d => (state.days[d] || {}).correr).length; // Corridas na semana
+  const r1 = el("div", "row"); r1.append(el("span", null, "🏃‍♀️ Corridas nesta semana"), el("b", null, runs + "/3" + (runs >= 3 ? " ✓" : ""))); w.appendChild(r1); // Meta de 3 corridas
+  const nav = el("div", "row"); // Botões de navegação
+  const prev = el("button", "btn", "← Dia anterior"), today = el("button", "btn", "Hoje"), next = el("button", "btn", "Próximo dia →"); // Botões
+  const shift = n => { const d = parseISO(state.selDay); d.setDate(d.getDate() + n); state.selDay = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); render(); }; // Muda o dia
+  prev.onclick = () => shift(-1); next.onclick = () => shift(1); today.onclick = () => { state.selDay = todayISO() < "2027-01-01" ? "2027-01-01" : todayISO(); render(); }; // Ações
+  nav.append(prev, today, next); w.appendChild(nav); // Monta
+
+  const rf = el("div", "panel reminder"); g.appendChild(rf); // Painel de lembrete e reflexão
+  rf.appendChild(el("h2", null, "Lembre-se")); // Título
+  rf.appendChild(el("p", null, state.content.reminder || "")); // Lembrete
+  rf.appendChild(el("b", null, "Reflexão semanal (20 min)")); // Subtítulo
+  const ul = el("ul"); (state.content.reflection || []).forEach(q => ul.appendChild(el("li", null, q))); rf.appendChild(ul); // Perguntas
+} // Fim de renderToday
+
+// ---------- Calendário ----------
+function renderCalendar(view) { // Desenha os prazos mês a mês
+  view.appendChild(el("p", "muted", "Todos os prazos de 2027. Clique em uma meta para editar.")); // Instrução
+  const grid = el("div", "months"); view.appendChild(grid); // Grade de meses
+  const cards = activeCards(); // Cards ativos
+  MONTHS.forEach((name, mi) => { // Cada mês
+    const box = el("div", "panel month"); grid.appendChild(box); // Painel do mês
+    const key = "2027-" + String(mi + 1).padStart(2, "0"); // Prefixo do mês
+    box.appendChild(el("h3", null, name)); // Nome do mês
+    const items = cards.filter(c => c.due && c.due.startsWith(key)).sort((a, b) => a.due.localeCompare(b.due)); // Cards com prazo no mês
+    const steps = []; // Etapas do checklist que citam este mês
+    cards.forEach(c => c.checklist.forEach(i => { if (i.t.toLowerCase().includes(name.toLowerCase())) steps.push({ c, i }); })); // Procura o nome do mês em cada etapa
+    if (!items.length && !steps.length) box.appendChild(el("div", "muted", "Sem prazos — foco nas metas contínuas.")); // Mês sem prazos
+    items.forEach(c => { // Cada item
+      const row = el("div", "mi"); const sw = el("span", "sw"); sw.style.background = PRIORITIES[c.priority].color; // Linha com cor
+      const txt = el("span", null, fmtDate(c.due).slice(0, 5) + " · " + c.title); // Data e título
+      row.append(sw, txt); if (c.status === "concluido") row.appendChild(el("span", "ok-ic", "✓")); // Marca de concluído
+      row.onclick = () => openModal(c.id); box.appendChild(row); // Abre ao clicar
+    }); // Fim dos itens
+    steps.forEach(({ c, i }) => { // Cada etapa do mês
+      const row = el("div", "mi"); const sw = el("span", "sw"); sw.style.background = PRIORITIES[c.priority].color; // Linha com cor
+      row.append(sw, el("span", null, "Etapa · " + i.t + " (" + c.title + ")")); if (i.done) row.appendChild(el("span", "ok-ic", "✓")); // Texto da etapa e marca de feito
+      row.onclick = () => openModal(c.id); box.appendChild(row); // Abre o card ao clicar
+    }); // Fim das etapas
+  }); // Fim dos meses
+} // Fim de renderCalendar
+
+// ---------- Meus princípios ----------
+function listPanel(parent, title, items, ordered) { // Cria um painel com lista
+  const p = el("div", "panel"); parent.appendChild(p); p.appendChild(el("h2", null, title)); // Painel e título
+  const l = el(ordered ? "ol" : "ul", "rules"); items.forEach(t => l.appendChild(el("li", null, t))); p.appendChild(l); // Lista
+  return p; // Devolve o painel
+} // Fim de listPanel
+function renderLimits(view) { // Desenha a aba de princípios
+  const g = el("div", "grid g2"); view.appendChild(g); // Grade
+  (state.content.lists || []).forEach(l => { const p = listPanel(g, l.title, l.items, l.ordered); if (l.highlight) p.classList.add("reminder"); }); // Cada painel de lista do plano
+} // Fim de renderLimits
+
+// ---------- Início ----------
+loadDefaults(); // Carrega o plano padrão
+loadLocal(); // Aplica o que estiver salvo no navegador
+setSync(); // Indicador: salvo no aparelho
+fillTexts(); // Lema no topo e no menu
+window.addEventListener("hashchange", render); // Redesenha ao trocar de aba
+render(); // Primeiro desenho
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} // Pede ao navegador para não apagar os dados do app
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); // Ativa o modo offline e a instalação
+</script>
+<!-- Fim do código -->
+</body>
+<!-- Fim do conteúdo -->
+</html>
+<!-- Fim do documento -->

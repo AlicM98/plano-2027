@@ -1,0 +1,17 @@
+{
+  "name": "Plano Estratégico 2027",
+  "short_name": "Plano 2027",
+  "description": "Quadro pessoal de metas no estilo kanban. Os dados ficam só neste aparelho.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070f1f",
+  "theme_color": "#0a1428",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
